@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skye — Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Loading overlay ──────────────────────────────────────────────────── -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <p class="loading-text">Reading the skies…</p>
+    </div>
+  </div>
+
+  <!-- ── Error banner ──────────────────────────────────────────────────────── -->
+  <div id="error-banner" class="error-banner hidden">
+    <span class="error-icon">⚠</span>
+    <span id="error-msg"></span>
+    <button id="error-dismiss" class="error-dismiss">×</button>
+  </div>
+
+  <!-- ── Sidebar ────────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <!-- Brand -->
+      <div class="brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">Skye</span>
+      </div>
+
+      <!-- Search -->
+      <form id="search-form" class="search-form" autocomplete="off">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="text"
+            placeholder="City name…"
+            aria-label="Search for a city"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <!-- Controls -->
+      <div class="controls-row">
+        <button id="geo-btn" class="btn btn-ghost" title="Use my location">
+          <span>⊕</span> My Location
+        </button>
+        <button id="unit-toggle" class="btn btn-ghost unit-toggle">°F</button>
+      </div>
+
+      <!-- History -->
+      <section class="sidebar-section">
+        <h3 class="sidebar-label">Recent</h3>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <!-- Tip -->
+      <p class="sidebar-tip">Press <kbd>/</kbd> to search</p>
+    </div>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Hero -->
+    <section id="hero" class="hero clear">
+      <div class="hero-inner">
+
+        <!-- Empty state -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-glyph">◈</div>
+          <h2 class="empty-heading">Where in the world?</h2>
+          <p class="empty-body">Search a city or allow location access to see live weather.</p>
+        </div>
+
+        <!-- Live weather -->
+        <div class="hero-weather">
+          <div class="hero-meta">
+            <h1 class="hero-city">
+              <span id="city-name">—</span>
+              <span id="country-code" class="country-code"></span>
+            </h1>
+            <time id="local-time" class="local-time">—</time>
+          </div>
+
+          <div class="hero-center">
+            <img id="weather-icon" class="weather-icon" src="" alt="" />
+            <div class="hero-temps">
+              <p id="temp-display" class="temp-display">—</p>
+              <p id="feels-like" class="feels-like">—</p>
+            </div>
+          </div>
+
+          <div class="hero-bottom">
+            <p id="condition-label" class="condition-label">—</p>
+            <button id="fav-btn" class="fav-btn" title="Add to favourites">♡</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Ambient blobs -->
+      <div class="blob blob-a" aria-hidden="true"></div>
+      <div class="blob blob-b" aria-hidden="true"></div>
+    </section>
+
+    <!-- Dashboard grid (hidden until data loads) -->
+    <div id="dashboard-grid" class="dashboard-grid hidden">
+
+      <!-- ── 5-Day Forecast ── -->
+      <section class="card card-wide forecast-section">
+        <h2 class="card-title">5-Day Forecast</h2>
+        <div id="forecast-row" class="forecast-row"></div>
+      </section>
+
+      <!-- ── Wind ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">💨</span>
+        <span class="stat-label">Wind</span>
+        <strong id="wind-speed" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── Humidity ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">💧</span>
+        <span class="stat-label">Humidity</span>
+        <strong id="humidity" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── Pressure ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">🔵</span>
+        <span class="stat-label">Pressure</span>
+        <strong id="pressure" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── Visibility ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">👁</span>
+        <span class="stat-label">Visibility</span>
+        <strong id="visibility" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── UV Index ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">☀️</span>
+        <span class="stat-label">UV Index</span>
+        <strong id="uv-index" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── Dew Point ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">🌡</span>
+        <span class="stat-label">Dew Point</span>
+        <strong id="dew-point" class="stat-value">—</strong>
+      </div>
+
+      <!-- ── Sunrise / Sunset ── -->
+      <section class="card sun-card">
+        <h2 class="card-title">Sun</h2>
+        <div class="sun-row">
+          <div class="sun-item">
+            <span class="sun-glyph">↑</span>
+            <span class="sun-label">Sunrise</span>
+            <strong id="sunrise" class="sun-time">—</strong>
+          </div>
+          <div class="sun-arc" aria-hidden="true">
+            <svg viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 55 Q60 5 115 55" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.4"/>
+              <circle cx="60" cy="20" r="6" fill="currentColor" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="sun-item sun-item-right">
+            <span class="sun-glyph">↓</span>
+            <span class="sun-label">Sunset</span>
+            <strong id="sunset" class="sun-time">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Air Quality ── -->
+      <section class="card aqi-card">
+        <h2 class="card-title">Air Quality</h2>
+        <div class="aqi-body">
+          <strong id="aqi-value" class="aqi-value">—</strong>
+          <span id="aqi-label" class="aqi-text">—</span>
+        </div>
+        <div class="aqi-track">
+          <div id="aqi-bar" class="aqi-fill"></div>
+        </div>
+        <div class="aqi-scale">
+          <span>Good</span><span>Fair</span><span>Moderate</span><span>Poor</span><span>Very Poor</span>
+        </div>
+      </section>
+
+      <!-- ── Cloud Cover ── -->
+      <div class="card stat-card">
+        <span class="stat-icon">☁️</span>
+        <span class="stat-label">Cloud Cover</span>
+        <strong id="cloud-cover" class="stat-value">—</strong>
+      </div>
+
+    </div><!-- /dashboard-grid -->
+  </main>
+
+  <script src="api.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
